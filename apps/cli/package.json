@@ -1,0 +1,33 @@
+{
+  "name": "@will-it-asic/cli",
+  "version": "0.1.0",
+  "description": "Will it run on an ASIC? The will-it-asic engine in your terminal.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "will-it-asic": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@will-it-asic/core": "workspace:*",
+    "@will-it-asic/data": "workspace:*",
+    "@will-it-asic/hf": "workspace:*",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "force",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@will-it-asic/core": ["./packages/core/src/index.ts"],
+      "@will-it-asic/core/*": ["./packages/core/src/*"],
+      "@will-it-asic/data": ["./packages/data/src/index.ts"],
+      "@will-it-asic/data/*": ["./packages/data/src/*"],
+      "@will-it-asic/hf": ["./packages/hf/src/index.ts"],
+      "@will-it-asic/hf/*": ["./packages/hf/src/*"]
+    }
+  }
+}

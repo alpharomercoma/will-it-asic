@@ -1,0 +1,32 @@
+{
+  "name": "will-it-asic",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vendor-neutral reference and calculator for what AI models can and can't run on AI ASICs (Google TPU, AWS Trainium, Intel Gaudi) versus GPUs — for training and inference.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "cli": "pnpm --filter @will-it-asic/cli run dev --"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "tsx": "^4.19.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "@biomejs/biome", "sharp", "@tailwindcss/oxide"]
+  }
+}
