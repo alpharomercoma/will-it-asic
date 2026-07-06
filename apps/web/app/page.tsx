@@ -1,6 +1,8 @@
-import { GIB, type ModelSpec, evaluate, formatBytes } from "@will-it-asic/core";
+import { type ModelSpec, evaluate, formatBytes } from "@will-it-asic/core";
 import { accelerators, getAcceleratorById, supportNotes } from "@will-it-asic/data";
 import Link from "next/link";
+import { Suspense } from "react";
+import { CalculatorClient } from "./calculator/CalculatorClient";
 import { VERDICT_STYLE } from "./lib/verdict-style";
 
 const DEMO_MODEL: ModelSpec = {
@@ -43,15 +45,15 @@ export default function Home() {
             Will your model run on an <span className="text-accent">ASIC</span>?
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-            A calculator and reference for AI accelerators — Google TPU, AWS Trainium, Intel Gaudi —
-            measured against the GPUs you already know. Not just{" "}
-            <span className="font-mono text-ink">does it fit</span>, but{" "}
-            <span className="font-mono text-ink">will the compiler run it</span> — for training and
-            inference, with a source for every number.
+            A calculator and reference for AI accelerators: Google TPU, AWS Trainium, and Intel
+            Gaudi, measured against the GPUs you already know. It answers two questions, for
+            training and inference: does the model <span className="font-mono text-ink">fit</span>,
+            and will the <span className="font-mono text-ink">compiler run it</span>. Every number
+            links to a source.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/calculator"
+              href="#calculator"
               className="rounded-md bg-ink px-5 py-2.5 text-sm font-500 text-white transition-colors hover:bg-accent-ink"
             >
               Open the calculator
@@ -64,6 +66,23 @@ export default function Home() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Calculator: the tool leads the page */}
+      <section id="calculator" className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+          <span className="eyebrow">the calculator</span>
+          <h2 className="mt-2 text-2xl font-700 tracking-tight">Will it run?</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            Search a model, pick a workload, and see whether it fits, how many chips it needs, the
+            smallest configuration that holds it, and a cited cost. ASICs first.
+          </p>
+        </div>
+        <Suspense
+          fallback={<div className="mx-auto max-w-6xl px-4 py-10 text-muted sm:px-6">Loading…</div>}
+        >
+          <CalculatorClient />
+        </Suspense>
       </section>
 
       {/* Live example */}
@@ -80,30 +99,37 @@ export default function Home() {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {examples.map(({ accelerator: a, result: r }) => {
             const style = VERDICT_STYLE[r.verdict];
-            const cap = a.memory.capacityGiB.value * GIB;
-            const fill = Math.min(100, (r.sharding.perChipBytes / cap) * 100);
+            // "Fits in memory" covers RUNS, TIGHT, and UNKNOWN (compiler unconfirmed but it holds).
+            const fitsMemory =
+              r.verdict === "RUNS" || r.verdict === "TIGHT" || r.verdict === "UNKNOWN";
+            const fill =
+              fitsMemory && Number.isFinite(r.occupancyFraction)
+                ? Math.min(100, Math.max(4, r.occupancyFraction * 100))
+                : 100;
+            // Never show a bare chip count next to "Won't fit"; say what it would take instead.
+            const chipLabel = !Number.isFinite(r.chipsNeeded)
+              ? "over capacity"
+              : fitsMemory
+                ? `${r.chipsNeeded} chip${r.chipsNeeded > 1 ? "s" : ""}`
+                : `needs ${r.chipsNeeded}`;
             return (
               <li key={a.id} className={`card border-l-4 p-4 ${style.border}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-sm font-600">{a.chipName.value}</span>
-                  <span className={`font-mono text-xs font-600 ${style.text}`}>{style.label}</span>
+                  <span className={`font-mono text-xs font-700 ${style.text}`}>{style.label}</span>
                 </div>
                 <div className="mt-3 h-2 w-full overflow-hidden rounded bg-paper">
                   <div className={`h-full ${style.dot}`} style={{ width: `${fill}%` }} />
                 </div>
                 <div className="mt-2 flex justify-between font-mono text-xs text-muted">
                   <span>{a.memory.capacityGiB.value} GiB/chip</span>
-                  <span>
-                    {Number.isFinite(r.chipsNeeded)
-                      ? `${r.chipsNeeded} chip${r.chipsNeeded > 1 ? "s" : ""}`
-                      : "—"}
-                  </span>
+                  <span className={fitsMemory ? "" : `font-600 ${style.text}`}>{chipLabel}</span>
                 </div>
               </li>
             );
           })}
         </ul>
-        <p className="mt-4 font-mono text-xs text-faint">
+        <p className="mt-4 font-mono text-xs text-muted">
           ~
           {formatBytes(
             evaluate({
@@ -114,7 +140,7 @@ export default function Home() {
               supportNotes,
             }).memory.totalBytes,
           )}{" "}
-          total in bf16 — quantize, change context, or switch to training in the calculator.
+          total in bf16. Quantize, change the context, or switch to training in the calculator.
         </p>
       </section>
 
@@ -126,17 +152,17 @@ export default function Home() {
             <Check
               n="memory"
               title="Does it fit?"
-              body="Weights, KV cache, and — for training — gradients and optimizer state, sized per dtype and sharded across chips with ZeRO/FSDP. We tell you how many chips it takes."
+              body="Weights and KV cache, plus gradients and optimizer state for training. Each is sized per dtype and sharded across chips with ZeRO/FSDP, then turned into a chip count."
             />
             <Check
               n="compiler"
               title="Will the stack run it?"
-              body="The trap with ASICs: a model can fit yet still fail to compile. We check XLA, AWS Neuron, and the Intel Gaudi stack, layered with curated, cited notes for popular models."
+              body="A model can fit in memory and still fail to compile. We check the XLA, AWS Neuron, and Intel Gaudi stacks, plus curated, cited notes for popular models."
             />
             <Check
               n="sources"
               title="Can you trust it?"
-              body="Every spec — memory, bandwidth, compute, price — links to the vendor's own documentation. A test fails the build if any number is uncited."
+              body="Every spec (memory, bandwidth, compute, price) links to the vendor's own documentation. A test fails the build if any number is uncited."
             />
           </div>
         </div>
@@ -150,8 +176,8 @@ export default function Home() {
             <div className="eyebrow mt-1">accelerators · {vendorCount} vendors</div>
           </div>
           <p className="max-w-md text-sm text-muted">
-            Google TPU v1 → Ironwood, AWS Trainium &amp; Inferentia, Intel Gaudi 1–3, and NVIDIA
-            GPUs from the RTX 4090 to the B200 — all on one apples-to-apples schema.
+            Google TPU (v1 through Ironwood), AWS Trainium and Inferentia, Intel Gaudi 1 to 3, and
+            NVIDIA GPUs from the RTX 4090 to the B200, all on one comparable schema.
           </p>
         </div>
       </section>

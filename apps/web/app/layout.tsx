@@ -19,7 +19,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "will-it-asic — can your model run on a TPU, Trainium, or Gaudi?",
+  title: "will-it-asic · can your model run on a TPU, Trainium, or Gaudi?",
   description:
     "Vendor-neutral calculator and reference for AI ASICs. Memory fit plus compiler compatibility, for training and inference, with a source for every spec.",
 };
@@ -64,10 +64,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <div className="font-mono text-ink">will-it-asic</div>
                 <p className="mt-2 leading-relaxed">
                   Vendor-neutral and open source. Every hardware figure links to a primary source.
-                  Results are first-order estimates — validate against a real run.
+                  Results are first-order estimates, so validate against a real run.
                 </p>
               </div>
-              <div className="font-mono text-xs leading-relaxed text-faint">
+              <div className="font-mono text-xs leading-relaxed text-muted">
                 <div>TPU · Trainium · Gaudi · GPU</div>
                 <div>training &amp; inference</div>
                 <div>MIT licensed</div>

@@ -12,7 +12,7 @@ export interface ModelShape {
  *
  * Uses the standard approximation P ≈ 12·L·d² for transformer blocks together
  * with the empirical aspect ratio d ≈ 128·L seen across Llama-family models
- * (7B→32/4096, 13B→40/5120, 70B→80/8192). Solving gives L = (P/196608)^(1/3).
+ * (7B is 32/4096, 13B is 40/5120, 70B is 80/8192). Solving gives L = (P/196608)^(1/3).
  * Conservative for GQA models (assumes MHA), which is the safe direction for a
  * "will it fit" estimate.
  */

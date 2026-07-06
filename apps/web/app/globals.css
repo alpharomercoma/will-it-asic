@@ -5,8 +5,10 @@
   --color-paper: #f4f6f9;
   --color-surface: #ffffff;
   --color-ink: #0c1320;
-  --color-muted: #5b6675;
-  --color-faint: #8a93a3;
+  /* Text tiers — all WCAG-AA (>=4.5:1) on paper and surface.
+     ink > muted(6.9:1) > faint(5.4:1); see contrast notes. */
+  --color-muted: #4c5666;
+  --color-faint: #5b6675;
   --color-line: #e2e7ee;
   --color-line-strong: #cdd5e0;
 
@@ -14,16 +16,16 @@
   --color-accent: #3a3fc4;
   --color-accent-ink: #2a2e9c;
 
-  /* Verdict palette — the brand */
-  --color-runs: #1a7f4b;
+  /* Verdict palette — every text color clears AA on its soft bg + on white/paper */
+  --color-runs: #157040;
   --color-runs-soft: #e7f4ed;
-  --color-tight: #b07207;
+  --color-tight: #845600;
   --color-tight-soft: #fbf1de;
-  --color-wontfit: #c2410c;
+  --color-wontfit: #b23a08;
   --color-wontfit-soft: #fbeadf;
   --color-unsupported: #b91c1c;
   --color-unsupported-soft: #fbe7e7;
-  --color-unknown: #5b6675;
+  --color-unknown: #4c5566;
   --color-unknown-soft: #eef0f4;
 
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
@@ -70,10 +72,10 @@
   }
   .eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-faint);
+    color: var(--color-muted);
   }
   .card {
     background: var(--color-surface);

@@ -54,7 +54,7 @@ export function OccupancyMeter({
           aria-hidden
         />
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[0.68rem] text-faint">
+      <div className="mt-1 flex justify-between font-mono text-xs text-muted">
         <span>0</span>
         <span style={{ marginRight: `${Math.max(0, 100 - usablePct - 6)}%` }}>
           usable {Math.round(usablePct)}%

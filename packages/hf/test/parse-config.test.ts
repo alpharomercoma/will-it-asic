@@ -72,13 +72,31 @@ describe("deriveModelSpec", () => {
     expect(spec.paramsEstimated).toBe(true);
   });
 
-  test("detects MoE models", () => {
+  test("detects MoE models and derives active params (Mixtral 8x7B ≈ 12.9B)", () => {
     const spec = deriveModelSpec({
       repoId: "mistralai/Mixtral-8x7B",
-      config: { ...llamaConfig, num_local_experts: 8, num_experts_per_tok: 2 },
+      config: {
+        ...llamaConfig,
+        hidden_size: 4096,
+        num_hidden_layers: 32,
+        intermediate_size: 14336,
+        num_local_experts: 8,
+        num_experts_per_tok: 2,
+      },
       modelInfo: { safetensors: { total: 46_700_000_000 } },
     });
     expect(spec.isMoE).toBe(true);
+    expect(spec.paramsB).toBeCloseTo(46.7, 1);
+    expect(spec.activeParamsB).toBeCloseTo(12.9, 1);
+  });
+
+  test("dense models have no active-param override", () => {
+    const spec = deriveModelSpec({
+      repoId: "meta-llama/Llama-3.1-70B",
+      config: llamaConfig,
+      modelInfo: { safetensors: { total: 70_000_000_000 } },
+    });
+    expect(spec.activeParamsB).toBeUndefined();
   });
 
   test("throws when there is not enough data to determine size", () => {

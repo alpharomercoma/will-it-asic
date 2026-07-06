@@ -39,6 +39,17 @@ describe("fetchModelSpec", () => {
     expect(spec.dtype).toBe("bf16");
   });
 
+  test("rejects malformed repo ids and revisions without fetching", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    for (const bad of ["../secrets", "a/b/c", "foo bar", "x?y=1", "a/b%2fc", ".."]) {
+      await expect(fetchModelSpec(bad, { fetchImpl })).rejects.toBeInstanceOf(RepoNotFoundError);
+    }
+    await expect(
+      fetchModelSpec("valid/name", { revision: "../evil", fetchImpl }),
+    ).rejects.toBeInstanceOf(RepoNotFoundError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   test("works even when config.json is missing, using the API param count", async () => {
     const fetchImpl = fakeFetch({
       "/api/models/acme/headless": { body: { safetensors: { total: 7_000_000_000 } } },

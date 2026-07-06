@@ -96,6 +96,27 @@ export function deriveModelSpec(raw: RawModelData): ModelSpec {
   const hidden = num(config.hidden_size);
   const attnHeads = num(config.num_attention_heads);
   const experts = num(config.num_local_experts) ?? num(config.num_experts);
+  const expertsPerTok = num(config.num_experts_per_tok) ?? num(config.num_experts_per_token);
+  const moeIntermediate = num(config.moe_intermediate_size) ?? num(config.intermediate_size);
+  const layers = num(config.num_hidden_layers);
+
+  // Active parameters per token for MoE: subtract the routed-inactive experts'
+  // FFN weights from the total. Each SwiGLU expert has ~3·hidden·intermediate
+  // params per layer (gate/up/down). Reproduces e.g. Mixtral 8x7B ≈ 12.9B active.
+  let activeParams: number | undefined;
+  if (
+    experts != null &&
+    experts > 1 &&
+    expertsPerTok != null &&
+    moeIntermediate != null &&
+    hidden != null &&
+    layers != null
+  ) {
+    const perExpertPerLayer = 3 * hidden * moeIntermediate;
+    const inactive = layers * (experts - expertsPerTok) * perExpertPerLayer;
+    const active = params - inactive;
+    if (active > 0 && active < params) activeParams = active;
+  }
   const archList = config.architectures;
   const architecture =
     Array.isArray(archList) && archList.length > 0 ? String(archList[0]) : undefined;
@@ -109,6 +130,7 @@ export function deriveModelSpec(raw: RawModelData): ModelSpec {
   return ModelSpec.parse({
     id: raw.repoId,
     paramsB: params / 1e9,
+    activeParamsB: activeParams != null ? activeParams / 1e9 : undefined,
     paramsEstimated: estimated || undefined,
     isMoE: experts != null && experts > 1 ? true : undefined,
     architecture,

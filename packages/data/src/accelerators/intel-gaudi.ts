@@ -4,7 +4,7 @@ const ACCESSED = "2026-06-21";
 
 const gaudiArch: Citation = {
   url: "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
-  title: "Gaudi Architecture — Intel Gaudi Documentation",
+  title: "Gaudi Architecture · Intel Gaudi Documentation",
   publisher: "Intel",
   accessed: ACCESSED,
 };
@@ -45,6 +45,33 @@ const gaudi3Newsroom: Citation = {
   accessed: ACCESSED,
 };
 
+const vantage: Citation = {
+  url: "https://instances.vantage.sh/aws/ec2/dl1.24xlarge",
+  title: "dl1.24xlarge pricing (Vantage)",
+  publisher: "Vantage",
+  accessed: ACCESSED,
+};
+const oemPricing: Citation = {
+  url: "https://www.servethehome.com/intel-gaudi-2-8x-oam-ubb-65k-gaudi-3-125k-and-includes-networking/",
+  title: "Intel Gaudi 2 8x OAM UBB $65K, Gaudi 3 $125K, and Includes Networking",
+  publisher: "ServeTheHome",
+  accessed: ACCESSED,
+};
+const ibmGaudi3: Citation = {
+  url: "https://www.ibm.com/products/gpu-ai-accelerator/intel-gaudi3",
+  title: "Intel Gaudi 3 AI accelerators on IBM Cloud",
+  publisher: "IBM",
+  accessed: ACCESSED,
+};
+const ibmProfiles: Citation = {
+  url: "https://cloud.ibm.com/docs/vpc?topic=vpc-vsi_is_profiles",
+  title: "IBM Cloud VPC instance profiles (gx3d Gaudi3)",
+  publisher: "IBM",
+  accessed: ACCESSED,
+};
+
+const PRICING_ASOF = "2026-06-22";
+
 const SCALE_OUT_NOTE =
   "Scales out across servers over standard Ethernet (integrated RoCE); the calculator models one 8-card scale-up server.";
 
@@ -74,6 +101,32 @@ export const intelGaudi: Accelerator[] = [
       scaleUnitName: "HLS-1 (8 cards)",
       chipsPerScaleUnit: { value: 8, source: hls1Datasheet },
     },
+    configurations: [
+      {
+        id: "dl1.24xlarge",
+        name: "dl1.24xlarge · 8 Gaudi1",
+        chips: { value: 8, source: dl1 },
+        isBaseUnit: true,
+        host: {
+          machineType: "dl1.24xlarge",
+          vcpus: { value: 96, source: vantage },
+          ramGiB: { value: 768, source: vantage },
+          processor: "Intel Xeon Platinum 8275CL",
+        },
+        pricing: [
+          {
+            model: "per-instance-hour",
+            amountUSD: 13.10904,
+            per: "dl1.24xlarge-hr",
+            provider: "aws",
+            region: "us-east-1",
+            source: vantage,
+            asOf: PRICING_ASOF,
+          },
+        ],
+        source: dl1,
+      },
+    ],
     tdpWatts: { value: 300, source: hls1Datasheet, note: "HL-205 OAM" },
     software: { compiler: "synapseai", frameworks: ["pytorch", "tensorflow"], source: gaudiArch },
     sources: [hls1Datasheet, gaudiArch, dl1],
@@ -106,10 +159,30 @@ export const intelGaudi: Accelerator[] = [
       scaleUnitName: "HLS-Gaudi2 (8 cards)",
       chipsPerScaleUnit: { value: 8, source: gaudi2Datasheet },
     },
+    configurations: [
+      {
+        id: "hls-gaudi2",
+        name: "HLS-Gaudi2 · 8 cards",
+        chips: { value: 8, source: gaudi2Datasheet },
+        isBaseUnit: true,
+        pricing: [
+          {
+            model: "msrp",
+            amountUSD: 65000,
+            per: "8-card system (OEM list, hardware only)",
+            isMarketEstimate: true,
+            source: oemPricing,
+            asOf: PRICING_ASOF,
+            note: "OEM list for the 8x OAM baseboard incl. networking; cloud hourly not publicly listed.",
+          },
+        ],
+        source: gaudi2Datasheet,
+      },
+    ],
     tdpWatts: { value: 600, source: gaudi2Datasheet },
     software: { compiler: "synapseai", frameworks: ["pytorch", "tensorflow"], source: gaudi2Intel },
     sources: [gaudi2Intel, gaudi2Datasheet, gaudi3Whitepaper],
-    notes: ["Available on AWS DL1 and Intel Tiber Cloud.", SCALE_OUT_NOTE],
+    notes: ["Rented as an 8-card node via Intel Tiber Developer Cloud.", SCALE_OUT_NOTE],
   },
   {
     id: "gaudi3",
@@ -122,8 +195,13 @@ export const intelGaudi: Accelerator[] = [
     availability: { value: "cloud-and-purchasable", source: gaudi3Newsroom },
     workloads: ["training", "inference"],
     compute: {
-      bf16: { dense: 1800, unit: "TFLOPS", source: gaudiArch, note: "1.8 PFLOPS peak" },
-      fp8: { dense: 1800, unit: "TFLOPS", source: gaudiArch, note: "1.8 PFLOPS peak" },
+      bf16: { dense: 1835, unit: "TFLOPS", source: gaudi3Whitepaper, note: "MME (Table 1)" },
+      fp8: {
+        dense: 1835,
+        unit: "TFLOPS",
+        source: gaudi3Whitepaper,
+        note: "MME (Table 1); equal to BF16 on Gaudi3",
+      },
     },
     memory: {
       capacityGiB: { value: 128, source: gaudiArch },
@@ -138,6 +216,38 @@ export const intelGaudi: Accelerator[] = [
       scaleUnitName: "8-card OAM baseboard",
       chipsPerScaleUnit: { value: 8, source: gaudi3Newsroom },
     },
+    configurations: [
+      {
+        id: "gaudi3-8-card",
+        name: "Gaudi 3 · 8-card OAM baseboard",
+        chips: { value: 8, source: gaudi3Newsroom },
+        isBaseUnit: true,
+        host: {
+          machineType: "gx3d-160x1792x8gaudi3",
+          vcpus: { value: 160, source: ibmProfiles },
+          ramGiB: { value: 1792, source: ibmProfiles, note: "IBM Cloud VPC gx3d profile" },
+          processor: "Intel Xeon",
+        },
+        pricing: [
+          {
+            model: "msrp",
+            amountUSD: 125000,
+            per: "8-card system (OEM list, hardware only)",
+            isMarketEstimate: true,
+            source: oemPricing,
+            asOf: PRICING_ASOF,
+            note: "OEM list for the 8x OAM baseboard incl. networking.",
+          },
+          {
+            model: "unknown",
+            provider: "ibm-cloud",
+            source: ibmGaudi3,
+            note: "Available on IBM Cloud; hourly rate not publicly listed (promo pricing only).",
+          },
+        ],
+        source: gaudi3Newsroom,
+      },
+    ],
     tdpWatts: { value: 900, source: gaudi3Whitepaper, note: "HL-325L OAM (air-cooled)" },
     software: { compiler: "synapseai", frameworks: ["pytorch", "tensorflow"], source: gaudiArch },
     sources: [gaudi3Newsroom, gaudiArch, gaudi3Whitepaper],

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "How ASICs work vs GPUs — will-it-asic",
+  title: "How ASICs work vs GPUs · will-it-asic",
   description:
     "Systolic arrays vs SIMT, the memory wall, and the compiler gate: what actually decides whether a model runs on a TPU, Trainium, or Gaudi.",
 };
@@ -26,11 +26,11 @@ export default function ExplainerPage() {
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
           <span className="eyebrow">how it works</span>
           <h1 className="mt-3 text-4xl font-700 leading-tight tracking-tight">
-            ASICs vs GPUs, without the marketing
+            ASICs vs GPUs, in plain terms
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted">
             A GPU is a general parallel computer that happens to be great at matrix math. An AI ASIC
-            — a TPU, Trainium, or Gaudi — is silicon built for almost nothing <em>but</em> matrix
+            (a TPU, Trainium, or Gaudi) is silicon built for almost nothing <em>but</em> matrix
             math. That difference decides what runs, how fast, and at what cost.
           </p>
         </div>
@@ -49,8 +49,8 @@ export default function ExplainerPage() {
           </p>
           <p className="mt-3 leading-relaxed text-muted">
             A TPU instead pours most of its transistors into a{" "}
-            <strong className="text-ink">matrix multiply unit</strong> — a systolic array, a grid of
-            multiply-accumulate cells that streams data through in lockstep. It does one thing,
+            <strong className="text-ink">matrix multiply unit</strong>, a systolic array: a grid of
+            multiply-accumulate cells that streams data through in lockstep. It does one thing
             enormously well, and skips the general-purpose machinery a GPU spends area on.
             Trainium's NeuronCores and Gaudi's MME engines follow the same idea (
             <Source href="https://cloud.google.com/blog/products/ai-machine-learning/an-in-depth-look-at-googles-first-tensor-processing-unit-tpu">
@@ -71,7 +71,7 @@ export default function ExplainerPage() {
               <div className="font-mono text-sm font-600">ASIC · systolic array</div>
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 A giant MXU/MME with little else. Unmatched throughput-per-watt on the ops it
-                supports — but only the ops the compiler knows how to lower.
+                supports, but only the ops the compiler knows how to lower.
               </p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function ExplainerPage() {
           <Eyebrow>the bottleneck</Eyebrow>
           <h2 className="text-2xl font-600 tracking-tight">It's usually memory, not math</h2>
           <p className="mt-3 leading-relaxed text-muted">
-            For large-model inference, the limiter is rarely peak FLOPS — it's whether the weights
+            For large-model inference, the limiter is rarely peak FLOPS. It is whether the weights
             and the <strong className="text-ink">KV cache</strong> fit in high-bandwidth memory, and
             how fast that memory can be read. A 70B model in bf16 is ~140&nbsp;GB of weights before
             you serve a single token; the KV cache then grows with batch size and context length.
@@ -89,7 +89,7 @@ export default function ExplainerPage() {
           <p className="mt-3 leading-relaxed text-muted">
             This is why HBM capacity and bandwidth headline every accelerator's spec sheet, and why
             the calculator leads with a per-chip occupancy meter rather than a TFLOPS number.
-            Training adds gradients and optimizer state on top — mixed-precision Adam needs roughly{" "}
+            Training adds gradients and optimizer state on top. Mixed-precision Adam needs roughly{" "}
             <span className="font-mono text-ink">18 bytes per parameter</span>, so a 70B model wants
             ~1.3&nbsp;TB before activations.
           </p>
@@ -100,8 +100,8 @@ export default function ExplainerPage() {
           <h2 className="text-2xl font-600 tracking-tight">The compiler decides what runs</h2>
           <p className="mt-3 leading-relaxed text-muted">
             Here is the part GPU calculators miss. On a GPU, if a model fits, it almost certainly
-            runs — CUDA covers the ecosystem. On an ASIC, your model must be lowered by a vendor
-            compiler: <strong className="text-ink">XLA</strong> for TPU,{" "}
+            runs, because CUDA covers the ecosystem. On an ASIC, your model must be lowered by a
+            vendor compiler: <strong className="text-ink">XLA</strong> for TPU,{" "}
             <strong className="text-ink">AWS Neuron</strong> for Trainium/Inferentia, and the{" "}
             <strong className="text-ink">Intel Gaudi software suite</strong> for Gaudi. A custom
             CUDA kernel, an unusual attention variant, or a brand-new architecture can fit perfectly
@@ -109,8 +109,8 @@ export default function ExplainerPage() {
           </p>
           <p className="mt-3 leading-relaxed text-muted">
             That's why a verdict here is never memory alone. We combine the memory fit with a
-            compiler-support signal, and — for popular models — curated, cited notes confirming a
-            model actually runs. When we can't confirm it, we say{" "}
+            compiler-support signal, plus curated, cited notes for popular models confirming a model
+            actually runs. When we can't confirm it, we say{" "}
             <span className="font-mono">UNKNOWN</span> rather than guess.
           </p>
         </section>
@@ -129,7 +129,7 @@ export default function ExplainerPage() {
               <strong className="text-ink">Training</strong> also stores gradients and optimizer
               state, and keeps activations for the backward pass. ZeRO/FSDP shard the model state
               across chips; activation checkpointing trades compute to shrink the activation
-              footprint. The calculator models all of this — toggle the workload to watch the memory
+              footprint. The calculator models all of this. Toggle the workload to watch the memory
               change.
             </p>
           </div>

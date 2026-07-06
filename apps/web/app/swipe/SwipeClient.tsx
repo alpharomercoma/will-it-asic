@@ -62,6 +62,36 @@ const CARDS: Card[] = [
     weight: 1,
     hint: "ASIC capacity can be easier to get.",
   },
+  {
+    statement: "My main job is serving inference at scale, not training.",
+    lean: "asic",
+    weight: 1,
+    hint: "Inference-tuned parts (Inferentia, TPU v5e/v6e) win on cost-per-token.",
+  },
+  {
+    statement: "My model barely fits, or won't fit, on the GPUs I can get.",
+    lean: "asic",
+    weight: 1,
+    hint: "High-HBM ASIC pods (TPU v5p, Trainium2, Ironwood) hold what overflows a GPU node.",
+  },
+  {
+    statement: "I depend on 4-bit quantization (QLoRA, GPTQ, AWQ).",
+    lean: "gpu",
+    weight: 2,
+    hint: "int4 kernels are CUDA-first and usually unsupported on ASIC compilers.",
+  },
+  {
+    statement: "I need the lowest possible latency for real-time, single requests.",
+    lean: "gpu",
+    weight: 1,
+    hint: "Mature GPU serving stacks (TensorRT-LLM) are tuned for low single-request latency.",
+  },
+  {
+    statement: "I need to own hardware on-prem, not just rent it.",
+    lean: "gpu",
+    weight: 1,
+    hint: "TPU and Trainium are cloud-only; for on-prem you need GPUs or Gaudi.",
+  },
 ];
 
 export function SwipeClient() {
@@ -101,7 +131,7 @@ export function SwipeClient() {
         <span>
           {Math.min(index + 1, CARDS.length)} / {CARDS.length}
         </span>
-        <span>← no · yes →</span>
+        <span>left = no · right = yes</span>
       </div>
 
       <div className="relative h-[320px]">
@@ -169,13 +199,13 @@ function SwipeCard({
 
 function Result({ score, tally }: { score: number; tally: { asic: number; gpu: number } }) {
   const lean =
-    score >= 2
+    score >= 3
       ? {
           title: "ASICs look worth a try",
           tone: "text-runs",
           body: "Your answers point toward an ASIC paying off. Size your actual model next.",
         }
-      : score <= -2
+      : score <= -3
         ? {
             title: "Lean GPU for now",
             tone: "text-wontfit",
@@ -184,7 +214,7 @@ function Result({ score, tally }: { score: number; tally: { asic: number; gpu: n
         : {
             title: "It's a toss-up",
             tone: "text-tight",
-            body: "Reasonable either way — let the numbers decide.",
+            body: "Reasonable either way, so let the numbers decide.",
           };
 
   return (

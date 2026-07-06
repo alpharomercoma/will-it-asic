@@ -5,7 +5,7 @@ export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be an ISO d
 
 /**
  * A reference to a primary source backing a value. Every hardware spec in the
- * dataset must carry one of these — that is the core promise of will-it-asic.
+ * dataset must carry one of these, the core promise of will-it-asic.
  */
 export const Citation = z.object({
   /** Direct link to the page/datasheet the value came from. */

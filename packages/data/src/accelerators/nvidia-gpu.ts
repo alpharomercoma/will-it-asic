@@ -63,6 +63,40 @@ const b200Price: Citation = {
   accessed: ACCESSED,
 };
 
+const runpod: Citation = {
+  url: "https://www.runpod.io/pricing",
+  title: "RunPod GPU Cloud Pricing",
+  publisher: "RunPod",
+  accessed: ACCESSED,
+};
+const nebius: Citation = {
+  url: "https://docs.nebius.com/compute/resources/pricing",
+  title: "Nebius Compute pricing",
+  publisher: "Nebius",
+  accessed: ACCESSED,
+};
+const lambda: Citation = {
+  url: "https://lambda.ai/pricing",
+  title: "Lambda GPU Cloud Pricing",
+  publisher: "Lambda",
+  accessed: ACCESSED,
+};
+
+const PRICING_ASOF = "2026-06-22";
+
+/** Build a per-GPU-hour rental price entry for a third-party provider. */
+function rental(provider: string, amountUSD: number, source: Citation) {
+  return {
+    model: "per-gpu-hour" as const,
+    amountUSD,
+    per: "GPU-hr",
+    provider,
+    isMarketEstimate: true,
+    source,
+    asOf: PRICING_ASOF,
+  };
+}
+
 const DENSE = "dense; NVIDIA headline figures include 2:4 sparsity (sparse value shown).";
 
 export const nvidiaGpus: Accelerator[] = [
@@ -86,6 +120,16 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "single card (no NVLink)",
       chipsPerScaleUnit: { value: 1, source: rtx4090 },
     },
+    configurations: [
+      {
+        id: "rtx-4090-1x",
+        name: "1× RTX 4090",
+        chips: { value: 1, source: rtx4090 },
+        isBaseUnit: true,
+        pricing: [rental("runpod", 0.69, runpod)],
+        source: rtx4090,
+      },
+    ],
     tdpWatts: { value: 450, source: rtx4090 },
     software: { compiler: "cuda", frameworks: ["pytorch", "jax", "tensorflow"], source: rtx4090 },
     pricing: [{ model: "msrp", amountUSD: 1599, per: "card", source: rtx4090, asOf: ACCESSED }],
@@ -116,6 +160,16 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "single card (no NVLink)",
       chipsPerScaleUnit: { value: 1, source: rtx5090 },
     },
+    configurations: [
+      {
+        id: "rtx-5090-1x",
+        name: "1× RTX 5090",
+        chips: { value: 1, source: rtx5090 },
+        isBaseUnit: true,
+        pricing: [rental("runpod", 0.99, runpod)],
+        source: rtx5090,
+      },
+    ],
     tdpWatts: { value: 575, source: rtx5090 },
     software: { compiler: "cuda", frameworks: ["pytorch", "jax", "tensorflow"], source: rtx5090 },
     pricing: [{ model: "msrp", amountUSD: 1999, per: "card", source: rtx5090, asOf: ACCESSED }],
@@ -145,6 +199,16 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "single card (no NVLink)",
       chipsPerScaleUnit: { value: 1, source: rtx6000ada },
     },
+    configurations: [
+      {
+        id: "rtx-6000-ada-1x",
+        name: "1× RTX 6000 Ada",
+        chips: { value: 1, source: rtx6000ada },
+        isBaseUnit: true,
+        pricing: [rental("runpod", 0.77, runpod)],
+        source: rtx6000ada,
+      },
+    ],
     tdpWatts: { value: 300, source: rtx6000ada },
     software: {
       compiler: "cuda",
@@ -175,6 +239,16 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "single card (no NVLink)",
       chipsPerScaleUnit: { value: 1, source: rtxPro6000 },
     },
+    configurations: [
+      {
+        id: "rtx-pro-6000-1x",
+        name: "1× RTX PRO 6000 Blackwell",
+        chips: { value: 1, source: rtxPro6000 },
+        isBaseUnit: true,
+        pricing: [rental("runpod", 2.09, runpod), rental("nebius", 1.8, nebius)],
+        source: rtxPro6000,
+      },
+    ],
     tdpWatts: { value: 600, source: rtxPro6000 },
     software: {
       compiler: "cuda",
@@ -216,6 +290,42 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "HGX/DGX 8-GPU",
       chipsPerScaleUnit: { value: 8, source: h100Datasheet, note: "NVLink domain" },
     },
+    configurations: [
+      {
+        id: "h100-sxm-1x",
+        name: "1× H100 SXM",
+        chips: { value: 1, source: h100Datasheet },
+        isBaseUnit: true,
+        pricing: [
+          rental("runpod", 2.69, runpod),
+          rental("nebius", 3.85, nebius),
+          rental("lambda", 3.99, lambda),
+        ],
+        source: h100Datasheet,
+      },
+      {
+        id: "h100-sxm-4x",
+        name: "4× H100 SXM (half HGX node)",
+        chips: { value: 4, source: h100Datasheet },
+        pricing: [
+          rental("runpod", 2.69, runpod),
+          rental("nebius", 3.85, nebius),
+          rental("lambda", 3.99, lambda),
+        ],
+        source: h100Datasheet,
+      },
+      {
+        id: "h100-sxm-8x",
+        name: "8× H100 SXM (HGX/DGX node)",
+        chips: { value: 8, source: h100Datasheet },
+        pricing: [
+          rental("runpod", 2.69, runpod),
+          rental("nebius", 3.85, nebius),
+          rental("lambda", 3.99, lambda),
+        ],
+        source: h100Datasheet,
+      },
+    ],
     tdpWatts: { value: 700, source: h100Datasheet },
     software: {
       compiler: "cuda",
@@ -230,7 +340,7 @@ export const nvidiaGpus: Accelerator[] = [
         isMarketEstimate: true,
         source: h100Price,
         asOf: ACCESSED,
-        note: "Cloud rates vary widely (~$2–4/GPU-hr); no single official price.",
+        note: "Cloud rates vary widely (about $2 to $4/GPU-hr); no single official price.",
       },
     ],
     sources: [h100Datasheet],
@@ -266,6 +376,30 @@ export const nvidiaGpus: Accelerator[] = [
       scaleUnitName: "HGX/DGX 8-GPU",
       chipsPerScaleUnit: { value: 8, source: h200Datasheet, note: "NVLink domain" },
     },
+    configurations: [
+      {
+        id: "h200-sxm-1x",
+        name: "1× H200 SXM",
+        chips: { value: 1, source: h200Datasheet },
+        isBaseUnit: true,
+        pricing: [rental("runpod", 3.59, runpod), rental("nebius", 4.5, nebius)],
+        source: h200Datasheet,
+      },
+      {
+        id: "h200-sxm-4x",
+        name: "4× H200 SXM (half HGX node)",
+        chips: { value: 4, source: h200Datasheet },
+        pricing: [rental("runpod", 3.59, runpod), rental("nebius", 4.5, nebius)],
+        source: h200Datasheet,
+      },
+      {
+        id: "h200-sxm-8x",
+        name: "8× H200 SXM (HGX/DGX node)",
+        chips: { value: 8, source: h200Datasheet },
+        pricing: [rental("runpod", 3.59, runpod), rental("nebius", 4.5, nebius)],
+        source: h200Datasheet,
+      },
+    ],
     tdpWatts: { value: 700, source: h200Datasheet },
     software: {
       compiler: "cuda",
@@ -328,7 +462,11 @@ export const nvidiaGpus: Accelerator[] = [
       },
     },
     memory: {
-      capacityGiB: { value: 180, source: b200Datasheet },
+      capacityGiB: {
+        value: 180,
+        source: b200Datasheet,
+        note: "DGX B200 datasheet: 1,440 GB / 8 GPUs = 180 GB per GPU (as shipped). The B200 GPU's full HBM3e spec is 192 GB.",
+      },
       type: { value: "HBM3e", source: b200Datasheet },
       bandwidthGBs: {
         value: 7750,
@@ -348,6 +486,42 @@ export const nvidiaGpus: Accelerator[] = [
         note: "NVLink domain; GB200 NVL72 scales to 72",
       },
     },
+    configurations: [
+      {
+        id: "b200-sxm-1x",
+        name: "1× B200 SXM",
+        chips: { value: 1, source: b200Datasheet },
+        isBaseUnit: true,
+        pricing: [
+          rental("runpod", 5.98, runpod),
+          rental("nebius", 7.15, nebius),
+          rental("lambda", 6.69, lambda),
+        ],
+        source: b200Datasheet,
+      },
+      {
+        id: "b200-sxm-4x",
+        name: "4× B200 SXM (half HGX node)",
+        chips: { value: 4, source: b200Datasheet },
+        pricing: [
+          rental("runpod", 5.98, runpod),
+          rental("nebius", 7.15, nebius),
+          rental("lambda", 6.69, lambda),
+        ],
+        source: b200Datasheet,
+      },
+      {
+        id: "b200-sxm-8x",
+        name: "8× B200 SXM (HGX node)",
+        chips: { value: 8, source: b200Datasheet },
+        pricing: [
+          rental("runpod", 5.98, runpod),
+          rental("nebius", 7.15, nebius),
+          rental("lambda", 6.69, lambda),
+        ],
+        source: b200Datasheet,
+      },
+    ],
     tdpWatts: { value: 1000, source: b200Datasheet },
     software: {
       compiler: "cuda",
@@ -362,7 +536,7 @@ export const nvidiaGpus: Accelerator[] = [
         isMarketEstimate: true,
         source: b200Price,
         asOf: ACCESSED,
-        note: "Cloud rates vary widely (~$3–11/GPU-hr).",
+        note: "Cloud rates vary widely (about $3 to $11/GPU-hr).",
       },
     ],
     sources: [b200Datasheet],

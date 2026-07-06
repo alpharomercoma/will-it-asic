@@ -1,12 +1,19 @@
 import process from "node:process";
 import {
+  type KvCacheDtype,
   type Mode,
   type ModelDType,
   type ModelSpec,
   type Optimizer,
+  type TrainingMethod,
   evaluate,
 } from "@will-it-asic/core";
-import { accelerators, getAcceleratorById, supportNotes } from "@will-it-asic/data";
+import {
+  accelerators,
+  getAcceleratorById,
+  supportNotes,
+  techniqueSupportNotes,
+} from "@will-it-asic/data";
 import { HfError, fetchModelSpec } from "@will-it-asic/hf";
 import { Command } from "commander";
 import pc from "picocolors";
@@ -61,25 +68,37 @@ function evalArgs(model: ModelSpec, acceleratorId: string, opts: CheckOpts) {
       `Unknown accelerator '${acceleratorId}'. Run \`will-it-asic list\` to see options.`,
     );
   }
+  const spec = opts.dtype ? { ...model, dtype: opts.dtype as ModelDType } : model;
   const result = evaluate({
-    model,
+    model: spec,
     accelerator,
     mode: (opts.mode as Mode) ?? "inference",
     batchSize: n(opts.batch),
     seqLen: n(opts.context),
+    method: opts.method as TrainingMethod | undefined,
     optimizer: opts.optimizer as Optimizer | undefined,
+    loraRank: n(opts.loraRank),
     activationCheckpointing: opts.checkpointing,
+    kvDtype: opts.kvDtype as KvCacheDtype | undefined,
+    tensorParallel: n(opts.tensorParallel),
+    configurationId: opts.configuration,
     supportNotes,
+    techniqueSupportNotes,
   });
-  return { accelerator, result };
+  return { accelerator, result, spec };
 }
 
 interface CheckOpts extends ModelOpts {
   accelerator?: string;
   mode?: string;
   batch?: string;
+  method?: string;
   optimizer?: string;
+  loraRank?: string;
   checkpointing?: boolean;
+  kvDtype?: string;
+  tensorParallel?: string;
+  configuration?: string;
   json?: boolean;
 }
 
@@ -99,8 +118,13 @@ program
   .option("--context <n>", "context / sequence length")
   .option("--batch <n>", "batch size")
   .option("--dtype <dtype>", "weight dtype (bf16, fp16, fp8, int8, int4)")
+  .option("--method <m>", "training method (pretrain, full-finetune, lora, qlora)")
+  .option("--lora-rank <n>", "LoRA/QLoRA rank (default 16)")
   .option("--optimizer <name>", "training optimizer (adamw, adam8bit, sgd, adafactor)")
   .option("--checkpointing", "enable activation checkpointing (training)")
+  .option("--kv-dtype <dtype>", "KV-cache dtype (bf16, fp16, fp8, int8), inference only")
+  .option("--tensor-parallel <n>", "pinned tensor-parallel degree (inference)")
+  .option("--configuration <id>", "configuration/size id (see `will-it-asic show <id>`)")
   .option("--params <B>", "params in billions (manual entry; skips Hugging Face)")
   .option("--layers <n>", "num layers (manual)")
   .option("--hidden <n>", "hidden size (manual)")
@@ -162,6 +186,10 @@ program
   .option("--context <n>", "context / sequence length")
   .option("--batch <n>", "batch size")
   .option("--dtype <dtype>", "weight dtype")
+  .option("--method <m>", "training method (pretrain, full-finetune, lora, qlora)")
+  .option("--lora-rank <n>", "LoRA/QLoRA rank")
+  .option("--kv-dtype <dtype>", "KV-cache dtype (inference)")
+  .option("--tensor-parallel <n>", "pinned tensor-parallel degree (inference)")
   .option("--params <B>", "params in billions (manual)")
   .option("--hf-token <token>", "Hugging Face token")
   .action(async (model: string, opts: CheckOpts & { accelerators: string }) => {

@@ -25,7 +25,7 @@ export const VERDICT_STYLE: Record<Verdict, VerdictStyle> = {
     bg: "bg-tight-soft",
     border: "border-tight",
     dot: "bg-tight",
-    blurb: "It fits, but barely — or with known caveats.",
+    blurb: "It fits, but barely, or with known caveats.",
   },
   WONT_FIT: {
     label: "Won't fit",

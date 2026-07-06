@@ -66,6 +66,92 @@ describe("trainingMemory activations", () => {
   });
 });
 
+describe("trainingMemory methods", () => {
+  test("full fine-tune matches pretrain and the legacy default", () => {
+    const legacy = trainingMemory({ model: llama70b, optimizer: "adamw", ...noActivations });
+    const full = trainingMemory({
+      model: llama70b,
+      method: "full-finetune",
+      optimizer: "adamw",
+      ...noActivations,
+    });
+    const pre = trainingMemory({
+      model: llama70b,
+      method: "pretrain",
+      optimizer: "adamw",
+      ...noActivations,
+    });
+    expect(full.modelStates).toBe(legacy.modelStates);
+    expect(pre.modelStates).toBe(legacy.modelStates);
+    expect(full.frozenWeights).toBe(0);
+    expect(full.trainableParams).toBe(70_000_000_000);
+  });
+
+  test("LoRA freezes the base and trains a tiny fraction", () => {
+    const full = trainingMemory({ model: llama70b, optimizer: "adamw", ...noActivations });
+    const lora = trainingMemory({
+      model: llama70b,
+      method: "lora",
+      optimizer: "adamw",
+      loraRank: 16,
+      ...noActivations,
+    });
+    // base frozen in bf16 (2 B/param)
+    expect(lora.frozenWeights).toBe(140_000_000_000);
+    // q,k,v,o adapters: 80 layers · 4 · 2 · 16 · 8192
+    expect(lora.trainableParams).toBe(80 * 4 * 2 * 16 * 8192);
+    expect(lora.trainableParams).toBeLessThan(0.01 * 70_000_000_000);
+    // dramatically less total than full Adam
+    expect(lora.modelStates).toBeLessThan(0.2 * full.modelStates);
+  });
+
+  test("QLoRA quantizes the frozen base to 4-bit", () => {
+    const lora = trainingMemory({
+      model: llama70b,
+      method: "lora",
+      optimizer: "adamw",
+      loraRank: 16,
+      ...noActivations,
+    });
+    const qlora = trainingMemory({
+      model: llama70b,
+      method: "qlora",
+      optimizer: "adamw",
+      loraRank: 16,
+      ...noActivations,
+    });
+    expect(qlora.frozenWeights).toBe(70_000_000_000 * 0.5); // NF4 ~0.5 B/param
+    expect(qlora.modelStates).toBeLessThan(lora.modelStates);
+  });
+
+  test("QLoRA 65B model states fit on a single 48 GB accelerator", () => {
+    const llama65b: ModelSpec = { ...llama70b, paramsB: 65 };
+    const r = trainingMemory({
+      model: llama65b,
+      method: "qlora",
+      optimizer: "adamw",
+      loraRank: 16,
+      batchSize: 1,
+      seqLen: 512,
+      activationCheckpointing: true,
+    });
+    expect(r.frozenWeights).toBe(32_500_000_000);
+    expect(r.modelStates).toBeLessThan(48 * 1024 ** 3);
+  });
+
+  test("unknown dims fall back to an estimated trainable fraction", () => {
+    const bare: ModelSpec = { id: "x/y", paramsB: 13, dtype: "bf16" };
+    const lora = trainingMemory({
+      model: bare,
+      method: "lora",
+      optimizer: "adamw",
+      ...noActivations,
+    });
+    expect(lora.trainableEstimated).toBe(true);
+    expect(lora.trainableParams).toBeCloseTo(13e9 * 0.01, 0);
+  });
+});
+
 describe("trainingMemory overhead", () => {
   test("overhead is a fraction of model states plus activations", () => {
     const r = trainingMemory({

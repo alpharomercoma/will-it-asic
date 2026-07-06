@@ -13,6 +13,8 @@ export interface ShardingInput {
   usableFraction?: number;
   /** Maximum chips that can be ganged together for one job. */
   maxChips: number;
+  /** Floor on the chip count (e.g. a pinned tensor-parallel degree). */
+  minChips?: number;
 }
 
 export interface ShardingResult {
@@ -56,8 +58,10 @@ export function solveSharding(input: ShardingInput): ShardingResult {
     };
   }
 
-  const chipsNeeded =
+  const minToFit =
     shardableBytes <= 0 ? 1 : Math.max(1, Math.ceil(shardableBytes / remainingForShard));
+  // A pinned parallelism degree (e.g. tensor parallel) raises the chip count.
+  const chipsNeeded = Math.max(minToFit, Math.max(1, Math.floor(input.minChips ?? 1)));
   const perChipBytes = replicatedBytes + shardableBytes / chipsNeeded;
   const headroomBytes = usableBytesPerChip - perChipBytes;
 

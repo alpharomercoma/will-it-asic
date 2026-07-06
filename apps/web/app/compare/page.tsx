@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CompareClient } from "./CompareClient";
 
 export const metadata: Metadata = {
-  title: "Compare — will-it-asic",
+  title: "Compare · will-it-asic",
   description:
     "Apples-to-apples specs for AI ASICs (TPU, Trainium, Gaudi) and GPUs. Sortable, with a source for every value.",
 };

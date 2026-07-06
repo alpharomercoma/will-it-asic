@@ -1,11 +1,13 @@
 import {
+  type KvCacheDtype,
   type Mode,
   type ModelDType,
   type ModelSpec,
   type Optimizer,
+  type TrainingMethod,
   evaluate,
 } from "@will-it-asic/core";
-import { getAcceleratorById, supportNotes } from "@will-it-asic/data";
+import { getAcceleratorById, supportNotes, techniqueSupportNotes } from "@will-it-asic/data";
 import { HfError, fetchModelSpec } from "@will-it-asic/hf";
 
 export const revalidate = 86400;
@@ -56,9 +58,15 @@ export async function GET(request: Request): Promise<Response> {
     mode: (q.get("mode") as Mode) === "training" ? "training" : "inference",
     seqLen: q.get("ctx") ? Number(q.get("ctx")) : undefined,
     batchSize: q.get("batch") ? Number(q.get("batch")) : undefined,
+    method: (q.get("method") as TrainingMethod) ?? undefined,
+    loraRank: q.get("r") ? Number(q.get("r")) : undefined,
     optimizer: (q.get("optimizer") as Optimizer) ?? undefined,
     activationCheckpointing: q.get("ck") === "1",
+    kvDtype: (q.get("kv") as KvCacheDtype) ?? undefined,
+    tensorParallel: q.get("tp") ? Number(q.get("tp")) : undefined,
+    configurationId: q.get("cfg") ?? undefined,
     supportNotes,
+    techniqueSupportNotes,
   });
 
   return Response.json(

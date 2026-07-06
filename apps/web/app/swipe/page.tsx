@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SwipeClient } from "./SwipeClient";
 
 export const metadata: Metadata = {
-  title: "Should you use ASICs? — will-it-asic",
+  title: "Should you use ASICs? · will-it-asic",
   description: "Swipe through the trade-offs to see whether an AI ASIC fits your situation.",
 };
 

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CalculatorClient } from "./CalculatorClient";
 
 export const metadata: Metadata = {
-  title: "Calculator — will-it-asic",
+  title: "Calculator · will-it-asic",
   description:
     "Will your model run on a TPU, Trainium, Gaudi, or GPU? Memory fit plus compiler compatibility, for training and inference.",
 };

@@ -128,6 +128,12 @@ export const Pricing = z.object({
   /** What the amount is per (e.g. "chip-hr", "trn2.48xlarge-hr", "card"). */
   per: z.string().optional(),
   region: z.string().optional(),
+  /**
+   * Cloud or marketplace the price is for, lowercase slug. Vendor clouds use
+   * "google-cloud" | "aws" | "intel-tiber" | "ibm-cloud"; GPU rental markets use
+   * "runpod" | "nebius" | "lambda" | etc. Free-form so new providers need no schema change.
+   */
+  provider: z.string().optional(),
   /** True when the figure is a third-party market estimate, not a vendor list price. */
   isMarketEstimate: z.boolean().optional(),
   asOf: isoDate.optional(),
@@ -136,9 +142,49 @@ export const Pricing = z.object({
 });
 export type Pricing = z.infer<typeof Pricing>;
 
+/** The host server (CPU + RAM) that an accelerator configuration ships with. */
+export const HostMachine = z.object({
+  /** Provider machine-type name, e.g. "ct5lp-hightpu-4t", "trn1.32xlarge". */
+  machineType: z.string().optional(),
+  vcpus: cited(z.number().int().positive()).optional(),
+  ramGiB: cited(z.number().positive()).optional(),
+  /**
+   * Host CPU/processor as published by the vendor, e.g. "Intel Sapphire Rapids",
+   * "AMD EPYC 7R13", "Intel Xeon Ice Lake 8375C". Plain string (covered by the
+   * configuration's `source`); omit when the host CPU is not published.
+   */
+  processor: z.string().optional(),
+  /** Aggregate host network bandwidth in Gbps (e.g. EFA), when published. */
+  nicGbps: cited(z.number().positive()).optional(),
+});
+export type HostMachine = z.infer<typeof HostMachine>;
+
+/**
+ * A concrete, rentable shape of an accelerator: a TPU pod slice (e.g.
+ * v5litepod-8), an EC2 instance (trn1.32xlarge), or a server (8× Gaudi3). It
+ * pins how many chips you actually get, the host base machine, and what it costs.
+ * The engine maps "chips needed" onto the smallest configuration that fits.
+ */
+export const Configuration = z.object({
+  /** Stable slug unique within the accelerator, e.g. "v5litepod-8", "trn1.32xlarge". */
+  id: z.string().min(1),
+  /** Human-readable label shown in the UI. */
+  name: z.string().min(1),
+  /** Number of accelerator chips in this configuration. */
+  chips: cited(z.number().int().positive()),
+  /** The default/base single-host unit for this accelerator (exactly one per chip). */
+  isBaseUnit: z.boolean().optional(),
+  host: HostMachine.optional(),
+  /** Price(s) for this whole configuration (per-hour), one per provider. */
+  pricing: z.array(Pricing).optional(),
+  source: Citation,
+  note: z.string().optional(),
+});
+export type Configuration = z.infer<typeof Configuration>;
+
 /**
  * A single AI accelerator (ASIC chip or GPU). Adding a new chip to the dataset
- * means writing one object conforming to this schema — no engine changes.
+ * means writing one object conforming to this schema, no engine changes.
  */
 export const Accelerator = z.object({
   /** Stable lowercase slug, e.g. "tpu-v5e", "trainium2", "h100-sxm". */
@@ -157,6 +203,8 @@ export const Accelerator = z.object({
   memory: MemorySpec,
   interconnect: Interconnect.optional(),
   scale: ScaleUnit,
+  /** Concrete rentable sizes (pod slices / instances / servers). */
+  configurations: z.array(Configuration).optional(),
   tdpWatts: cited(z.number().positive()).optional(),
   software: SoftwareStack,
   pricing: z.array(Pricing).optional(),

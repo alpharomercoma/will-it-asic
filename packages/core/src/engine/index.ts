@@ -5,4 +5,7 @@ export * from "./memory/inference";
 export * from "./memory/training";
 export * from "./sharding";
 export * from "./compatibility";
+export * from "./technique-support";
+export * from "./configuration";
+export * from "./throughput";
 export * from "./verdict";

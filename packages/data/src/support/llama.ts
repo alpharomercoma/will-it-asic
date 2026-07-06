@@ -4,7 +4,7 @@ const ACCESSED = "2026-06-21";
 
 const maxtext: Citation = {
   url: "https://github.com/google/maxtext",
-  title: "MaxText — high-performance LLM training/serving on TPU",
+  title: "MaxText · high-performance LLM training/serving on TPU",
   publisher: "Google",
   accessed: ACCESSED,
 };
@@ -16,7 +16,7 @@ const neuronSamples: Citation = {
 };
 const optimumHabana: Citation = {
   url: "https://github.com/huggingface/optimum-habana",
-  title: "optimum-habana — Llama on Intel Gaudi",
+  title: "optimum-habana · Llama on Intel Gaudi",
   publisher: "Hugging Face / Intel",
   accessed: ACCESSED,
 };

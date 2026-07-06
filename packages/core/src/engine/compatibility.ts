@@ -10,7 +10,7 @@ export type Mode = "inference" | "training";
  * Architecture families with broad, documented support across the major ASIC
  * compiler stacks (XLA, Neuron, Gaudi). Matched as lowercase substrings against
  * the model's `architecture` string or repo id. Used only to raise confidence to
- * "likely" — never to "supported", which we reserve for GPUs/CUDA.
+ * "likely", never to "supported", which we reserve for GPUs/CUDA.
  */
 const WELL_SUPPORTED_FAMILIES = [
   "llama",
